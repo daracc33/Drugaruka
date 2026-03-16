@@ -1,0 +1,480 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { motion } from "framer-motion";
+import {
+  Heart,
+  Plus,
+  Search,
+  User,
+  Home,
+  Star,
+  MessageCircle,
+  MapPin,
+  LogIn,
+  Crown,
+  Store
+} from "lucide-react";
+
+/* ==============================
+   DRUGARUKA PRO MARKETPLACE
+================================ */
+
+const categories = [
+  "Sve",
+  "Elektronika",
+  "Automobili",
+  "Bicikli",
+  "NamjeĹˇtaj",
+  "OdjeÄ‡a",
+  "Sport",
+  "Gaming",
+  "Mobiteli",
+  "RaÄŤunala"
+];
+
+const demoAds = [
+  {
+    id: 1,
+    title: "iPhone 13",
+    price: "450â‚¬",
+    location: "Zagreb",
+    category: "Mobiteli",
+    featured: true,
+    rating: 4.9,
+    seller: "Ivan",
+    description: "OdliÄŤno stanje, 128GB.",
+    img: "https://images.unsplash.com/photo-1603899122634-f086ca5f5ddd"
+  },
+  {
+    id: 2,
+    title: "PlayStation 5",
+    price: "500â‚¬",
+    location: "Split",
+    category: "Gaming",
+    featured: false,
+    rating: 4.8,
+    seller: "Marko",
+    description: "Kao nova konzola.",
+    img: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db"
+  },
+  {
+    id: 3,
+    title: "Trek Bicikl",
+    price: "300â‚¬",
+    location: "Rijeka",
+    category: "Bicikli",
+    featured: false,
+    rating: 4.7,
+    seller: "Ana",
+    description: "Vrlo oÄŤuvan bicikl.",
+    img: "https://images.unsplash.com/photo-1485965120184-e220f721d03e"
+  }
+];
+
+export default function DrugaRukaUltra() {
+  const [ads, setAds] = useState(demoAds);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("Sve");
+  const [favorites, setFavorites] = useState([]);
+  const [selectedAd, setSelectedAd] = useState(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [user, setUser] = useState(null);
+
+  const [newAd, setNewAd] = useState({
+    title: "",
+    price: "",
+    location: "",
+    category: "Elektronika",
+    description: "",
+    img: ""
+  });
+
+  function toggleFavorite(id) {
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
+    );
+  }
+
+  function login(name) {
+    setUser({ name, rating: 4.8 });
+    setShowLogin(false);
+  }
+
+  function createAd() {
+    if (!newAd.title || !newAd.price) return;
+
+    const ad = {
+      ...newAd,
+      id: Date.now(),
+      seller: user ? user.name : "Gost",
+      rating: 5,
+      featured: false
+    };
+
+    setAds([ad, ...ads]);
+
+    setShowForm(false);
+
+    setNewAd({
+      title: "",
+      price: "",
+      location: "",
+      category: "Elektronika",
+      description: "",
+      img: ""
+    });
+  }
+
+  const filtered = ads.filter((ad) => {
+    const matchSearch = ad.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchCategory = category === "Sve" || ad.category === category;
+
+    return matchSearch && matchCategory;
+  });
+
+  const featuredAds = ads.filter((a) => a.featured);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 pb-24">
+
+      {/* HEADER */}
+
+      <header className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-4 shadow-lg">
+
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+
+          <div className="flex items-center gap-2 text-2xl font-bold">
+            <Store /> DrugaRuka
+          </div>
+
+          <div className="flex gap-2">
+
+            <Button className="bg-white text-black" onClick={() => setShowForm(true)}>
+              <Plus size={16}/> Objavi oglas
+            </Button>
+
+            {!user && (
+              <Button variant="outline" onClick={() => setShowLogin(true)}>
+                <LogIn size={16}/> Login
+              </Button>
+            )}
+
+            {user && (
+              <div className="flex items-center gap-1 text-sm">
+                <User size={16}/> {user.name}
+                <span className="flex items-center text-yellow-300 gap-1">
+                  <Star size={14}/> {user.rating}
+                </span>
+              </div>
+            )}
+
+          </div>
+        </div>
+
+        {/* SEARCH */}
+
+        <div className="max-w-7xl mx-auto mt-4 flex gap-2">
+          <Input
+            placeholder="PretraĹľi proizvode, mobitele, automobile..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="bg-white"
+          />
+          <Button><Search size={18}/></Button>
+        </div>
+
+      </header>
+
+      {/* HERO */}
+
+      <section className="max-w-7xl mx-auto p-6">
+        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-2xl p-8 shadow-xl">
+          <h2 className="text-3xl font-bold mb-2">
+            Najmoderniji marketplace za rabljene stvari
+          </h2>
+          <p className="opacity-90 mb-4">
+            Kupuj, prodaj i pronaÄ‘i najbolje ponude u Hrvatskoj.
+          </p>
+          <Button className="bg-white text-black" onClick={()=>setShowForm(true)}>
+            Objavi prvi oglas
+          </Button>
+        </div>
+      </section>
+
+      {/* FEATURED ADS */}
+
+      <section className="max-w-7xl mx-auto px-4 mb-8">
+        <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+          <Crown className="text-yellow-500"/> Istaknuti oglasi
+        </h3>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+          {featuredAds.map(ad=>(
+
+            <Card key={ad.id} className="overflow-hidden shadow-lg rounded-2xl cursor-pointer" onClick={()=>setSelectedAd(ad)}>
+
+              <img src={ad.img} className="h-48 w-full object-cover"/>
+
+              <CardContent className="p-4">
+
+                <div className="flex justify-between">
+                  <h4 className="font-semibold">{ad.title}</h4>
+                  <Star className="text-yellow-500"/>
+                </div>
+
+                <p className="text-sm text-gray-500">{ad.location}</p>
+
+                <div className="flex justify-between mt-3">
+                  <span className="font-bold">{ad.price}</span>
+                  <span className="text-sm flex items-center gap-1">
+                    â­ {ad.rating}
+                  </span>
+                </div>
+
+              </CardContent>
+
+            </Card>
+
+          ))}
+
+        </div>
+
+      </section>
+
+      {/* CATEGORY FILTER */}
+
+      <div className="max-w-7xl mx-auto flex gap-2 px-4 overflow-x-auto pb-4">
+        {categories.map(cat=>(
+          <Button
+            key={cat}
+            variant={category===cat?"default":"outline"}
+            onClick={()=>setCategory(cat)}
+            className="rounded-2xl"
+          >
+            {cat}
+          </Button>
+        ))}
+      </div>
+
+      {/* ADS GRID */}
+
+      <section className="max-w-7xl mx-auto p-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+        {filtered.map(ad=>(
+
+          <motion.div key={ad.id} whileHover={{scale:1.04}}>
+
+            <Card className="overflow-hidden rounded-2xl shadow-md cursor-pointer" onClick={()=>setSelectedAd(ad)}>
+
+              <img src={ad.img} className="h-48 w-full object-cover"/>
+
+              <CardContent className="p-4">
+
+                <div className="flex justify-between">
+
+                  <div>
+                    <h2 className="font-semibold">{ad.title}</h2>
+                    <p className="text-sm text-gray-500 flex gap-1">
+                      <MapPin size={14}/> {ad.location}
+                    </p>
+                  </div>
+
+                  <button onClick={(e)=>{
+                    e.stopPropagation()
+                    toggleFavorite(ad.id)
+                  }}>
+                    <Heart className={favorites.includes(ad.id)?"text-red-500":"text-gray-400"}/>
+                  </button>
+
+                </div>
+
+                <div className="mt-3 flex justify-between">
+                  <span className="font-bold text-lg">{ad.price}</span>
+                  <span className="text-sm">â­ {ad.rating}</span>
+                </div>
+
+              </CardContent>
+
+            </Card>
+
+          </motion.div>
+
+        ))}
+
+      </section>
+
+      {/* AD DETAILS */}
+
+      {selectedAd && (
+
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+
+          <div className="bg-white max-w-lg w-full rounded-2xl p-6 space-y-4">
+
+            <img src={selectedAd.img} className="w-full h-60 object-cover rounded"/>
+
+            <h2 className="text-xl font-bold">{selectedAd.title}</h2>
+
+            <p>{selectedAd.description}</p>
+
+            <p className="font-bold text-lg">{selectedAd.price}</p>
+
+            <p className="text-sm text-gray-500">
+              ProdavaÄŤ: {selectedAd.seller} â­ {selectedAd.rating}
+            </p>
+
+            <div className="flex gap-2">
+
+              <Button className="flex-1" onClick={()=>setChatOpen(true)}>
+                <MessageCircle size={16}/> Chat
+              </Button>
+
+              <Button variant="outline" onClick={()=>setSelectedAd(null)}>
+                Zatvori
+              </Button>
+
+            </div>
+
+            <iframe
+              className="w-full h-40 rounded"
+              loading="lazy"
+              src="https://www.google.com/maps?q=Zagreb&output=embed"
+            />
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* CHAT */}
+
+      {chatOpen && (
+
+        <div className="fixed bottom-20 right-4 bg-white w-72 shadow-xl rounded-xl p-4">
+
+          <h3 className="font-semibold mb-2">Chat s prodavaÄŤem</h3>
+
+          <div className="h-32 overflow-y-auto text-sm text-gray-500">
+            <p>ProdavaÄŤ: Pozdrav đź‘‹</p>
+          </div>
+
+          <div className="flex gap-2 mt-2">
+            <Input placeholder="Poruka..."/>
+            <Button>Send</Button>
+          </div>
+
+          <Button variant="outline" className="mt-2 w-full" onClick={()=>setChatOpen(false)}>
+            Zatvori
+          </Button>
+
+        </div>
+
+      )}
+
+      {/* LOGIN */}
+
+      {showLogin && (
+
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+
+          <div className="bg-white p-6 rounded-xl space-y-3 w-80">
+
+            <h2 className="font-bold">Login</h2>
+
+            <Input placeholder="Ime" onKeyDown={(e)=>{
+              if(e.key==='Enter') login(e.target.value)
+            }}/>
+
+            <Button className="w-full" onClick={()=>login("Korisnik")}>Prijavi se</Button>
+
+            <Button variant="outline" className="w-full" onClick={()=>setShowLogin(false)}>
+              Zatvori
+            </Button>
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* CREATE AD */}
+
+      {showForm && (
+
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md space-y-3">
+
+            <h2 className="text-lg font-bold">Objavi oglas</h2>
+
+            <Input placeholder="Naziv" value={newAd.title}
+              onChange={(e)=>setNewAd({...newAd,title:e.target.value})}
+            />
+
+            <Input placeholder="Cijena" value={newAd.price}
+              onChange={(e)=>setNewAd({...newAd,price:e.target.value})}
+            />
+
+            <Input placeholder="Lokacija" value={newAd.location}
+              onChange={(e)=>setNewAd({...newAd,location:e.target.value})}
+            />
+
+            <select
+              className="border p-2 rounded"
+              value={newAd.category}
+              onChange={(e)=>setNewAd({...newAd,category:e.target.value})}
+            >
+              {categories.filter(c=>c!="Sve").map(c=>(
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+
+            <Input placeholder="URL slike" value={newAd.img}
+              onChange={(e)=>setNewAd({...newAd,img:e.target.value})}
+            />
+
+            <Textarea placeholder="Opis" value={newAd.description}
+              onChange={(e)=>setNewAd({...newAd,description:e.target.value})}
+            />
+
+            <Button className="w-full" onClick={createAd}>Objavi</Button>
+
+            <Button variant="outline" className="w-full" onClick={()=>setShowForm(false)}>
+              Odustani
+            </Button>
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* MOBILE NAV */}
+
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg flex justify-around p-3 md:hidden">
+        <Home/>
+        <Search/>
+        <Plus onClick={()=>setShowForm(true)}/>
+        <Heart/>
+        <User/>
+      </nav>
+
+      {/* FOOTER */}
+
+      <footer className="hidden md:block text-center text-sm text-gray-500 py-6">
+        Â© {new Date().getFullYear()} DrugaRuka Marketplace
+      </footer>
+
+    </div>
+  )
+}
